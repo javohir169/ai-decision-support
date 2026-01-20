@@ -1,0 +1,176 @@
+AI Decision Support System
+
+An end-to-end machine learning–based decision support system that predicts risk for resource allocation scenarios and converts model outputs into interpretable, actionable recommendations.
+
+This project demonstrates the full ML lifecycle: data generation, preprocessing, model training, evaluation, model selection, inference, and decision logic.
+
+Project Overview
+
+The system takes structured input describing an “option” (e.g., cost, duration, uncertainty, historical performance) and outputs:
+
+a risk probability
+
+a risk level (LOW / MEDIUM / HIGH)
+
+a confidence level
+
+a recommended action
+
+The project is intentionally domain-agnostic and can be adapted to policy analysis, business decisions, or operational risk assessment.
+
+System Architecture
+
+Pipeline flow:
+
+Synthetic Data
+     ↓
+Preprocessing (split + scaling)
+     ↓
+Model Training & Validation
+     ↓
+Best Model Selection
+     ↓
+Final Test Evaluation
+     ↓
+Saved Artifacts (model + scaler)
+     ↓
+Inference + Decision Logic
+
+Data
+
+Type: Synthetic tabular data
+
+Reason:
+
+full control over ground truth
+
+reproducible experiments
+
+no dependency on external datasets
+
+Target: Binary risk label (high-risk vs low-risk)
+
+Synthetic data is used to validate system correctness; real data can be plugged in without changing the pipeline.
+
+Models Trained
+
+Three models were trained and compared:
+
+Logistic Regression (baseline, interpretable)
+
+Random Forest (non-linear interactions)
+
+Gradient Boosting (strong tabular performance)
+
+Final selection: Logistic Regression
+Reason: best recall and ROC-AUC, stable probabilities, strong generalization.
+
+Evaluation Metrics
+
+Models are evaluated using:
+
+Accuracy
+
+Precision
+
+Recall
+
+F1-score
+
+ROC-AUC
+
+Validation is used for model selection.
+The test set is used once for final evaluation.
+
+Decision Logic
+
+Model probabilities are converted into decisions using rule-based logic:
+
+Risk Levels
+
+p < 0.30 → LOW
+
+0.30 ≤ p < 0.60 → MEDIUM
+
+p ≥ 0.60 → HIGH
+
+Confidence
+
+High confidence if probability is far from the decision boundary
+
+Otherwise moderate confidence
+
+Recommendations
+
+LOW → PROCEED
+
+MEDIUM → REVIEW
+
+HIGH → AVOID
+
+This separation between prediction and decision rules reflects real-world decision support systems.
+
+Project Structure
+ai_decision_support/
+├── data/
+│   └── synthetic_data.csv
+├── src/
+│   ├── data_generation.py
+│   ├── preprocessing.py
+│   ├── models.py
+│   ├── final_evaluation.py
+│   ├── recommender.py
+│   └── inference.py
+├── artifacts/
+│   ├── risk_model.joblib
+│   └── scaler.joblib
+├── .venv/
+└── README.md
+
+How to Run
+1. Activate environment
+source .venv/bin/activate
+
+2. Generate data
+python src/data_generation.py
+
+3. Train and compare models
+python src/models.py
+
+4. Final evaluation & model freezing
+python src/final_evaluation.py
+
+5. Run inference
+python src/inference.py
+
+Example Output
+risk_probability : 0.4631
+risk_level       : MEDIUM
+confidence       : MODERATE
+recommendation   : REVIEW
+
+Key Engineering Practices Demonstrated
+
+Clean train / validation / test separation
+
+No data leakage
+
+Reproducible pipelines
+
+Model comparison with proper metrics
+
+Artifact saving for deployment
+
+Separation of ML and business logic
+
+Future Extensions
+
+REST API (FastAPI)
+
+Batch inference from CSV
+
+Model explainability (coefficients / SHAP)
+
+Real-world dataset integration
+
+Monitoring and retraining hooks
